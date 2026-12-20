@@ -1,8 +1,12 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111318"><meta name="description" content="مدیریت دخل و خرج شخصی">
-<link rel="manifest" href="manifest.json"><title>نظم مالی</title>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<meta name="description" content="مدیریت دخل و خرج شخصی">
+<link rel="manifest" href="manifest.json">
+<title>نظم مالی</title>
 <style>
 :root{--bg:#101217;--panel:#191d25;--panel2:#222733;--text:#f4f1e8;--muted:#a5a9b4;--gold:#d8b56d;--green:#57c69a;--red:#ed7777;--line:#303643}
 [data-theme=light]{--bg:#f4f2ed;--panel:#fff;--panel2:#f0ede6;--text:#24252a;--muted:#70747e;--gold:#9c742c;--green:#16865c;--red:#c74747;--line:#e4e0d7}
@@ -24,10 +28,23 @@ nav button{background:none;color:var(--muted);font-size:11px;line-height:1.7}nav
 .empty{text-align:center;padding:24px;color:var(--muted);font-size:13px;line-height:2}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{background:var(--panel2);color:var(--text);padding:10px;border-radius:10px;font-size:12px}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.filters input,.filters select{font-size:12px;padding:10px}.barrow{display:grid;grid-template-columns:76px 1fr 82px;gap:8px;align-items:center;margin:12px 0;font-size:11px}.bar{height:9px;background:var(--panel2);border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:20px}.reportgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.reportgrid .stat{padding:12px}
 .page{display:none}.page.active{display:block}.hidden{display:none!important}
+.authbox{max-width:480px;margin:28px auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}.authbox h2{font-size:18px;margin:0 0 8px}.authbox p{font-size:12px;color:var(--muted);line-height:1.9}.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.auth-actions button{padding:13px;border-radius:12px;background:var(--panel2);color:var(--text);font-weight:bold}.auth-actions button.primary{background:var(--gold);color:#171717}.status{font-size:12px;line-height:1.8;margin-top:10px;color:var(--muted);overflow-wrap:anywhere}.accountline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:12px}
 @media(min-width:600px){main{padding-top:24px}.modal{align-items:center}.sheet{border-radius:22px}}
-</style></head><body>
+</style>
+</head>
+<body>
 <header><div class="top"><div><div class="brand">نظم <span>مالی</span></div><div class="sub">مدیریت هوشمند دخل‌وخرج شخصی</div></div><button class="iconbtn" id="themeBtn">☼</button></div></header>
 <main>
+<section id="authPage" class="authbox">
+<h2>ورود به نظم مالی</h2>
+<p>برای دیدن و ذخیره اطلاعات مالی، ابتدا وارد حساب خود شو یا حساب جدید بساز. اطلاعات هر حساب جداگانه نگهداری می‌شود.</p>
+<div class="field"><label for="authEmail">ایمیل</label><input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></div>
+<div class="field"><label for="authPassword">رمز عبور</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="حداقل ۶ نویسه"></div>
+<div class="auth-actions"><button class="primary" id="signInBtn" type="button">ورود</button><button id="signUpBtn" type="button">ثبت‌نام</button></div>
+<div id="authStatus" class="status" role="status">برای ادامه ایمیل و رمز عبور را وارد کن.</div>
+</section>
+<div id="appArea" class="hidden">
+<div class="accountline"><span id="userLabel">حساب کاربری</span><button class="iconbtn" id="signOutBtn" type="button">خروج از حساب</button></div>
 <section class="page active" id="homePage">
  <section class="balance"><div class="eyebrow">موجودی کل</div><div class="amount" id="balance">۰ تومان</div><div class="eyebrow">درآمد منهای هزینه · کل تراکنش‌ها</div></section>
  <div class="stats"><div class="stat"><div class="eyebrow">مجموع درآمد</div><div class="value green" id="income">۰ تومان</div></div><div class="stat"><div class="eyebrow">مجموع هزینه</div><div class="value red" id="expense">۰ تومان</div></div></div>
@@ -42,19 +59,64 @@ nav button{background:none;color:var(--muted);font-size:11px;line-height:1.7}nav
  <div class="field"><label>ماه موردنظر</label><input id="reportMonth" type="month"></div>
  <div class="reportgrid"><div class="stat"><div class="eyebrow">درآمد این ماه</div><div class="value green" id="mIncome">۰ تومان</div></div><div class="stat"><div class="eyebrow">هزینه این ماه</div><div class="value red" id="mExpense">۰ تومان</div></div><div class="stat"><div class="eyebrow">مانده این ماه</div><div class="value" id="mNet">۰ تومان</div></div><div class="stat"><div class="eyebrow">تعداد تراکنش</div><div class="value" id="mCount">۰</div></div></div>
  <div class="sectionhead"><h2>هزینه‌ها بر اساس دسته‌بندی</h2></div><div class="card" id="categoryReport"><div class="empty">برای نمایش گزارش، تراکنش هزینه ثبت کن.</div></div>
- <div class="sectionhead"><h2>پشتیبان‌گیری</h2></div><div class="card"><p class="muted">اطلاعات در حافظه همین مرورگر ذخیره می‌شود. برای حفظ اطلاعات، مرتباً پشتیبان بگیر و آن را در جای امن نگه دار.</p><div class="tools"><button id="exportBtn">دریافت پشتیبان</button><button id="importBtn">بازیابی پشتیبان</button><button id="clearBtn">پاک‌کردن همه اطلاعات</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
-</section></main>
-<nav><button class="active" data-page="homePage">⌂<br>خانه</button><button id="navAdd">＋<br>ثبت</button><button data-page="reportsPage">▥<br>گزارش‌ها</button></nav>
+ <div class="sectionhead"><h2>پشتیبان‌گیری</h2></div><div class="card"><p class="muted">اطلاعات مالی در حساب ابری تو ذخیره می‌شود. فایل پشتیبان را هم در جای امن نگه دار.</p><div class="tools"><button id="exportBtn">دریافت پشتیبان</button><button id="importBtn">بازیابی پشتیبان</button><button id="clearBtn">پاک‌کردن همه اطلاعات</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+</section>
+</div>
+</main>
+<nav id="appNav" class="hidden"><button class="active" data-page="homePage">⌂<br>خانه</button><button id="navAdd">＋<br>ثبت</button><button data-page="reportsPage">▥<br>گزارش‌ها</button></nav>
 <div class="modal" id="modal"><div class="sheet"><h3 id="modalTitle">ثبت تراکنش</h3><form id="txForm"><input type="hidden" id="type"><input type="hidden" id="editId">
 <div class="field"><label>عنوان تراکنش</label><input id="title" required maxlength="60" placeholder="مثلاً خرید روزانه"></div>
 <div class="row"><div class="field"><label>مبلغ (تومان)</label><input id="amount" type="number" min="1" step="1" required placeholder="مثلاً ۱۵۰۰۰۰"></div><div class="field"><label>دسته‌بندی</label><select id="category"><option>حقوق</option><option>فروش</option><option>هدیه</option><option>خوراک</option><option>حمل‌ونقل</option><option>خرید</option><option>قبوض</option><option>درمان</option><option>تفریح</option><option>سایر</option></select></div></div>
 <div class="row"><div class="field"><label>تاریخ</label><input id="date" type="date" required></div><div class="field"><label>یادداشت (اختیاری)</label><input id="note" maxlength="120" placeholder="توضیحات بیشتر"></div></div>
 <button class="submit" type="submit">ذخیره تراکنش</button><button type="button" class="action" id="cancel" style="width:100%;margin-top:8px">انصراف</button></form></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id),KEY='nezam_mali_transactions_v1';
-let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(items))items=[]}catch(e){items=[]}
+const SUPABASE_URL='https://gnlxlcxrvmobjfqbocjh.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_oOANmFgZwmNSxMdqfY2EbQ_TRXfdGdB';
+const {createClient}=supabase;
+const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let items=[],currentUser=null;
 const nf=new Intl.NumberFormat('fa-IR'),fmt=n=>nf.format(Math.round(n||0))+' تومان',today=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-const save=()=>localStorage.setItem(KEY,JSON.stringify(items));
+function setStatus(msg){$('authStatus').textContent=msg}
+function showAuth(){ $('authPage').classList.remove('hidden');$('appArea').classList.add('hidden');$('appNav').classList.add('hidden');$('modal').classList.remove('show');}
+function showApp(){ $('authPage').classList.add('hidden');$('appArea').classList.remove('hidden');$('appNav').classList.remove('hidden');$('userLabel').textContent=currentUser?.email||'حساب کاربری';}
+async function loadTransactions(){
+ const {data,error}=await db.from('transactions').select('id,user_id,type,title,amount,category,date,note,created').order('date',{ascending:false}).order('created',{ascending:false});
+ if(error)throw error;
+ items=(data||[]).map(x=>({...x,amount:Number(x.amount),created:Number(x.created)||0}));
+ render();
+}
+async function refreshSession(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error)throw error;
+ if(session?.user){currentUser=session.user;showApp();await loadTransactions();}
+ else{currentUser=null;items=[];showAuth();}
+}
+$('signUpBtn').onclick=async()=>{
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||password.length<6){setStatus('ایمیل معتبر و رمز عبور حداقل ۶ نویسه‌ای وارد کن.');return;}
+ $('signUpBtn').disabled=true;setStatus('در حال ساخت حساب...');
+ const {data,error}=await db.auth.signUp({email,password});
+ $('signUpBtn').disabled=false;
+ if(error){setStatus('خطا در ثبت‌نام: '+error.message);return;}
+ if(data.session){setStatus('حساب ساخته شد؛ در حال ورود...');}
+ else{setStatus('ثبت‌نام انجام شد. ایمیلت را برای تأیید بررسی کن؛ سپس از قسمت ورود وارد شو.');}
+};
+$('signInBtn').onclick=async()=>{
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||!password){setStatus('ایمیل و رمز عبور را وارد کن.');return;}
+ $('signInBtn').disabled=true;setStatus('در حال ورود...');
+ const {error}=await db.auth.signInWithPassword({email,password});
+ $('signInBtn').disabled=false;
+ if(error){setStatus('ورود انجام نشد: '+error.message);return;}
+ try{await refreshSession();}catch(e){setStatus('ورود انجام شد، اما دریافت اطلاعات با خطا روبه‌رو شد: '+e.message);}
+};
+$('signOutBtn').onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert('خروج انجام نشد: '+error.message);return;}items=[];currentUser=null;showAuth();setStatus('از حساب خارج شدی.');};
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event==='SIGNED_IN'&&session?.user){currentUser=session.user;showApp();try{await loadTransactions();}catch(e){alert('دریافت اطلاعات با خطا روبه‌رو شد: '+e.message);}}
+ if(event==='SIGNED_OUT'){currentUser=null;items=[];showAuth();}
+});
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function totals(a){return a.reduce((o,x)=>(o[x.type]+=Number(x.amount)||0,o),{income:0,expense:0})}
 function filtered(){let q=$('search').value.trim().toLowerCase(),t=$('filterType').value,m=$('filterMonth').value,c=$('filterCategory').value;return [...items].filter(x=>(t==='all'||x.type===t)&&(!m||x.date.startsWith(m))&&(c==='all'||x.category===c)&&(!q||(x.title+' '+(x.note||'')).toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0))}
@@ -63,13 +125,36 @@ function renderReport(){let m=$('reportMonth').value||today().slice(0,7),a=items
 function openModal(type,record=null){$('txForm').reset();$('type').value=record?.type||type;$('editId').value=record?.id||'';$('modalTitle').textContent=record?'ویرایش تراکنش':(type==='income'?'ثبت درآمد جدید':'ثبت هزینه جدید');$('title').value=record?.title||'';$('amount').value=record?.amount||'';$('category').value=record?.category||'سایر';$('date').value=record?.date||today();$('note').value=record?.note||'';$('modal').classList.add('show')}
 function closeModal(){$('modal').classList.remove('show')}
 $('addIncome').onclick=()=>openModal('income');$('addExpense').onclick=()=>openModal('expense');$('navAdd').onclick=()=>openModal('expense');$('cancel').onclick=closeModal;
-$('txForm').onsubmit=e=>{e.preventDefault();let id=$('editId').value,old=items.find(x=>x.id===id),obj={id:id||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now())),type:$('type').value,title:$('title').value.trim(),amount:Number($('amount').value),category:$('category').value,date:$('date').value,note:$('note').value.trim(),created:old?.created||Date.now()};if(id)items=items.map(x=>x.id===id?obj:x);else items.push(obj);save();render();closeModal()};
-$('transactions').onclick=e=>{let ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');if(ed){let x=items.find(x=>x.id===ed.dataset.edit);if(x)openModal(x.type,x)}if(del&&confirm('این تراکنش حذف شود؟')){items=items.filter(x=>x.id!==del.dataset.del);save();render()}};
+$('txForm').onsubmit=async e=>{
+ e.preventDefault();if(!currentUser){alert('ابتدا وارد حساب شو.');return;}
+ const id=$('editId').value,old=items.find(x=>x.id===id);
+ const obj={user_id:currentUser.id,type:$('type').value,title:$('title').value.trim(),amount:Number($('amount').value),category:$('category').value,date:$('date').value,note:$('note').value.trim(),created:old?.created||Date.now()};
+ const submit=e.submitter; if(submit)submit.disabled=true;
+ try{
+  let result;
+  if(id)result=await db.from('transactions').update(obj).eq('id',id).select().single();
+  else result=await db.from('transactions').insert(obj).select().single();
+  if(result.error)throw result.error;
+  const saved={...result.data,amount:Number(result.data.amount),created:Number(result.data.created)||0};
+  if(id)items=items.map(x=>x.id===id?saved:x);else items.push(saved);
+  render();closeModal();
+ }catch(err){alert('ذخیره انجام نشد: '+err.message);}
+ finally{if(submit)submit.disabled=false;}
+};
+$('transactions').onclick=async e=>{
+ let ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');
+ if(ed){let x=items.find(x=>x.id===ed.dataset.edit);if(x)openModal(x.type,x);}
+ if(del&&confirm('این تراکنش حذف شود؟')){
+  const {error}=await db.from('transactions').delete().eq('id',del.dataset.del);
+  if(error){alert('حذف انجام نشد: '+error.message);return;}
+  items=items.filter(x=>x.id!==del.dataset.del);render();
+ }
+};
 ['search','filterType','filterMonth','filterCategory'].forEach(id=>$(id).addEventListener('input',render));$('reportMonth').value=today().slice(0,7);$('reportMonth').onchange=renderReport;
 document.querySelectorAll('nav [data-page]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(b.dataset.page).classList.add('active');document.querySelectorAll('nav button').forEach(n=>n.classList.remove('active'));b.classList.add('active');if(b.dataset.page==='reportsPage')renderReport()});
 $('themeBtn').onclick=()=>{let t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('nezam_theme',t)};document.documentElement.dataset.theme=localStorage.getItem('nezam_theme')||'dark';
-function backup(){let blob=new Blob([JSON.stringify({app:'نظم مالی',version:2,currency:'تومان',digits:'فارسی',transactions:items},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nezam-mali-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-$('exportBtn').onclick=backup;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.transactions))throw Error();if(confirm('اطلاعات فعلی با نسخه پشتیبان جایگزین شود؟')){items=d.transactions;save();render();alert('بازیابی انجام شد')}}catch(err){alert('فایل پشتیبان معتبر نیست')}e.target.value=''};
-$('clearBtn').onclick=()=>{if(confirm('تمام تراکنش‌ها برای همیشه از این مرورگر حذف شوند؟ ابتدا از اطلاعات پشتیبان بگیر.')){items=[];save();render()}};
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));render();
-</script></body></html>
+function backup(){let blob=new Blob([JSON.stringify({app:'نظم مالی',version:3,currency:'تومان',digits:'فارسی',transactions:items},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nezam-mali-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('exportBtn').onclick=backup;$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+ try{
+  const file=e.ta
