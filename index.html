@@ -69,12 +69,29 @@ nav button{background:none;color:var(--muted);font-size:11px;line-height:1.7}nav
 <div class="row"><div class="field"><label>مبلغ (تومان)</label><input id="amount" type="number" min="1" step="1" required placeholder="مثلاً ۱۵۰۰۰۰"></div><div class="field"><label>دسته‌بندی</label><select id="category"><option>حقوق</option><option>فروش</option><option>هدیه</option><option>خوراک</option><option>حمل‌ونقل</option><option>خرید</option><option>قبوض</option><option>درمان</option><option>تفریح</option><option>سایر</option></select></div></div>
 <div class="row"><div class="field"><label>تاریخ</label><input id="date" type="date" required></div><div class="field"><label>یادداشت (اختیاری)</label><input id="note" maxlength="120" placeholder="توضیحات بیشتر"></div></div>
 <button class="submit" type="submit">ذخیره تراکنش</button><button type="button" class="action" id="cancel" style="width:100%;margin-top:8px">انصراف</button></form></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://gnlxlcxrvmobjfqbocjh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_oOANmFgZwmNSxMdqfY2EbQ_TRXfdGdB';
-const {createClient}=supabase;
-const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+function loadSupabaseScript(url){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=url;script.async=true;
+  script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('کتابخانه Supabase بارگذاری نشد.'));
+  script.onerror=()=>reject(new Error('اتصال به CDN برقرار نشد.'));
+  document.head.appendChild(script);
+ });
+}
+async function ensureSupabase(){
+ if(window.supabase?.createClient)return;
+ const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+ let lastError;
+ for(const url of urls){try{await loadSupabaseScript(url);if(window.supabase?.createClient)return;}catch(error){lastError=error;}}
+ throw lastError||new Error('کتابخانه Supabase در دسترس نیست.');
+}
+async function initializeApp(){
+ await ensureSupabase();
+ const {createClient}=window.supabase;
+ const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
 let items=[],currentUser=null;
 const nf=new Intl.NumberFormat('fa-IR'),fmt=n=>nf.format(Math.round(n||0))+' تومان',today=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
@@ -97,24 +114,35 @@ $('signUpBtn').onclick=async()=>{
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
  if(!email||password.length<6){setStatus('ایمیل معتبر و رمز عبور حداقل ۶ نویسه‌ای وارد کن.');return;}
  $('signUpBtn').disabled=true;setStatus('در حال ساخت حساب...');
- const {data,error}=await db.auth.signUp({email,password});
- $('signUpBtn').disabled=false;
- if(error){setStatus('خطا در ثبت‌نام: '+error.message);return;}
- if(data.session){setStatus('حساب ساخته شد؛ در حال ورود...');}
- else{setStatus('ثبت‌نام انجام شد. ایمیلت را برای تأیید بررسی کن؛ سپس از قسمت ورود وارد شو.');}
+ try{
+  const {data,error}=await db.auth.signUp({email,password});
+  if(error)throw error;
+  if(data.session?.user){
+   currentUser=data.session.user;showApp();
+   try{await loadTransactions();setStatus('حساب ساخته شد و ورود انجام شد.');}
+   catch(e){setStatus('حساب ساخته شد، اما دریافت تراکنش‌ها ناموفق بود: '+e.message);}
+  }else{
+   setStatus('ثبت‌نام انجام شد. ایمیلت را برای تأیید بررسی کن؛ سپس از قسمت ورود وارد شو.');
+  }
+ }catch(error){setStatus('خطا در ثبت‌نام: '+(error.message||'خطای نامشخص'));}
+ finally{$('signUpBtn').disabled=false;}
 };
 $('signInBtn').onclick=async()=>{
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
  if(!email||!password){setStatus('ایمیل و رمز عبور را وارد کن.');return;}
  $('signInBtn').disabled=true;setStatus('در حال ورود...');
- const {error}=await db.auth.signInWithPassword({email,password});
- $('signInBtn').disabled=false;
- if(error){setStatus('ورود انجام نشد: '+error.message);return;}
- try{await refreshSession();}catch(e){setStatus('ورود انجام شد، اما دریافت اطلاعات با خطا روبه‌رو شد: '+e.message);}
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!data.user)throw new Error('ورود انجام شد اما اطلاعات حساب دریافت نشد.');
+  currentUser=data.user;showApp();
+  try{await loadTransactions();setStatus('ورود موفق بود.');}
+  catch(e){setStatus('ورود انجام شد، اما دریافت اطلاعات با خطا روبه‌رو شد: '+e.message);}
+ }catch(error){setStatus('ورود انجام نشد: '+(error.message||'خطای نامشخص'));}
+ finally{$('signInBtn').disabled=false;}
 };
 $('signOutBtn').onclick=async()=>{const {error}=await db.auth.signOut();if(error){alert('خروج انجام نشد: '+error.message);return;}items=[];currentUser=null;showAuth();setStatus('از حساب خارج شدی.');};
-db.auth.onAuthStateChange(async(event,session)=>{
- if(event==='SIGNED_IN'&&session?.user){currentUser=session.user;showApp();try{await loadTransactions();}catch(e){alert('دریافت اطلاعات با خطا روبه‌رو شد: '+e.message);}}
+db.auth.onAuthStateChange((event)=>{
  if(event==='SIGNED_OUT'){currentUser=null;items=[];showAuth();}
 });
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -157,4 +185,34 @@ function backup(){let blob=new Blob([JSON.stringify({app:'نظم مالی',versi
 $('exportBtn').onclick=backup;$('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{
  try{
-  const file=e.ta
+  const file=e.target.files?.[0];
+  if(!file)return;
+  if(!currentUser)throw new Error('برای وارد کردن پشتیبان ابتدا وارد حساب شو.');
+  const backupData=JSON.parse(await file.text());
+  const sourceRows=Array.isArray(backupData)?backupData:backupData?.transactions;
+  if(!Array.isArray(sourceRows)||sourceRows.length===0)throw new Error('فایل پشتیبان تراکنشی برای وارد کردن ندارد.');
+  const rows=sourceRows.map(row=>{
+   const amount=Number(row.amount),date=String(row.date||'');
+   if(!row||!['income','expense'].includes(row.type)||!String(row.title||'').trim()||!Number.isFinite(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+   return {user_id:currentUser.id,type:row.type,title:String(row.title).trim(),amount,category:String(row.category||'سایر'),date,note:String(row.note||''),created:Number(row.created)||Date.now()};
+  });
+  const validRows=rows.filter(Boolean);
+  if(validRows.length!==sourceRows.length)throw new Error('برخی تراکنش‌ها معتبر نیستند. هیچ موردی وارد نشد؛ فایل پشتیبان را بررسی کن.');
+  if(!confirm('تعداد '+validRows.length+' تراکنش به حساب فعلی اضافه شود؟ اطلاعات فعلی حذف نمی‌شود.'))return;
+  const {error}=await db.from('transactions').insert(validRows);
+  if(error)throw error;
+  await loadTransactions();
+  alert('وارد کردن '+validRows.length+' تراکنش با موفقیت انجام شد.');
+ }catch(error){alert('وارد کردن پشتیبان انجام نشد: '+(error.message||'خطای نامشخص'));}
+ finally{e.target.value='';}
+};
+await refreshSession();
+}
+initializeApp().catch(error=>{
+ console.error('راه‌اندازی برنامه ناموفق بود:',error);
+ const status=document.getElementById('authStatus');
+ if(status)status.textContent='برنامه راه‌اندازی نشد. اتصال اینترنت و بارگذاری کتابخانه را بررسی کن؛ سپس دوباره تلاش کن.';
+});
+</script>
+</body>
+</html>
