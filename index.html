@@ -184,7 +184,8 @@ $('themeBtn').onclick=()=>{let t=document.documentElement.dataset.theme==='light
 function backup(){let blob=new Blob([JSON.stringify({app:'نظم مالی',version:3,currency:'تومان',digits:'فارسی',transactions:items},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nezam-mali-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('exportBtn').onclick=backup;$('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{
- const file=e.target.files?.[0];
+ try{
+  const file=e.target.files?.[0];
   if(!file)return;
   if(!currentUser)throw new Error('برای وارد کردن پشتیبان ابتدا وارد حساب شو.');
   const backupData=JSON.parse(await file.text());
@@ -192,7 +193,7 @@ $('importFile').onchange=async e=>{
   if(!Array.isArray(sourceRows)||sourceRows.length===0)throw new Error('فایل پشتیبان تراکنشی برای وارد کردن ندارد.');
   const rows=sourceRows.map(row=>{
    const amount=Number(row.amount),date=String(row.date||'');
-   if(!row||!['income','expense'].includes(row.type)||!String(row.title||'').trim()||!Number.isFinite(amount)||amount<=0||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return null;
+   if(!row||!['income','expense'].includes(row.type)||!String(row.title||'').trim()||!Number.isFinite(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
    return {user_id:currentUser.id,type:row.type,title:String(row.title).trim(),amount,category:String(row.category||'سایر'),date,note:String(row.note||''),created:Number(row.created)||Date.now()};
   });
   const validRows=rows.filter(Boolean);
